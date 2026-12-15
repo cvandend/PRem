@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PRem</string>
+    <string name="widget_description">Remembers the floor where you parked. Tap to go up a floor, double-tap to go down.</string>
+    <string name="parked_on_floor">Parked on floor %1$d</string>
+    <string name="preview_floor" translatable="false">3</string>
+
+    <color name="parking_blue">#1259B8</color>
+    <color name="number">#FFFFFF</color>
+
+    <dimen name="widget_radius">16dp</dimen>
+</resources>

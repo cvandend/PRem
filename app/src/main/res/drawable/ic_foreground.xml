@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A bold P, as on a parking sign. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/number"
+        android:fillType="evenOdd"
+        android:pathData="M40,32 H57 A15,15 0 0 1 57,62 H49 V76 H40 Z M49,40.5 V53.5 H56.5 A6.5,6.5 0 0 0 56.5,40.5 Z" />
+</vector>
