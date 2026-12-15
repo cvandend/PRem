@@ -22,3 +22,7 @@ You'll find the APK in `app/build/outputs/apk/release/`. It's signed with your o
 Install the APK, long-press an empty spot on your home screen, choose **Widgets** and search for PRem. There is no app to open, only the widget.
 
 Does your garage have more or fewer than 7 floors? Change `LAST_FLOOR` in [ParkingWidget.java](app/src/main/java/net/zorglub/prem/ParkingWidget.java) and build it again.
+
+## License
+
+PRem is free to use, change and share under the [MIT license](LICENSE).
