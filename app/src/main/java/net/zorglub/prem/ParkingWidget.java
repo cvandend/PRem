@@ -7,6 +7,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Process;
 import android.os.SystemClock;
 import android.widget.RemoteViews;
@@ -16,8 +18,9 @@ import android.widget.RemoteViews;
  * After the last floor comes the first again, and the other way round.
  */
 public class ParkingWidget extends AppWidgetProvider {
-    private static final int FIRST_FLOOR = 1;
+    private static final int FIRST_FLOOR = -7;
     private static final int LAST_FLOOR = 7;
+    private static final int START_FLOOR = 1;
 
     /**
      * Two taps within this time are a double tap. Widgets only report single taps, so we time them
@@ -34,6 +37,8 @@ public class ParkingWidget extends AppWidgetProvider {
 
     private static final long NO_TAP = -1;
 
+    private static final Handler HANDLER = new Handler(Looper.getMainLooper());
+
     /** When the last tap came (uptime), or NO_TAP when the next one cannot be a second tap. */
     private static long lastTapAt = NO_TAP;
     private static long lastHandledAt;
@@ -42,15 +47,30 @@ public class ParkingWidget extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (ACTION_TAP.equals(intent.getAction())) {
+            // The floor is saved at once, so no tap is lost if Android stops the app. Only showing
+            // it waits: a second tap may follow, and then the number should go straight down.
+            boolean second = isSecondTap();
             // The first tap already went up, so a double tap goes down two: one floor below the start.
-            saveFloor(context, moveFloor(loadFloor(context), isSecondTap() ? -2 : 1));
-            // All copies of the widget show the same floor.
-            AppWidgetManager.getInstance(context).updateAppWidget(
-                    new ComponentName(context, ParkingWidget.class), buildViews(context));
+            saveFloor(context, moveFloor(loadFloor(context), second ? -2 : 1));
+
+            Context app = context.getApplicationContext();
+            HANDLER.removeCallbacksAndMessages(null);
+            if (second) {
+                showFloor(app);
+            } else {
+                // Not goAsync(): Android would then hold back the second tap until we are done.
+                HANDLER.postAtTime(() -> showFloor(app), lastTapAt + DOUBLE_TAP_MS);
+            }
         } else {
             super.onReceive(context, intent);
         }
         processIsNew = false;
+    }
+
+    /** All copies of the widget show the same floor. */
+    private static void showFloor(Context context) {
+        AppWidgetManager.getInstance(context).updateAppWidget(
+                new ComponentName(context, ParkingWidget.class), buildViews(context));
     }
 
     private static boolean isSecondTap() {
@@ -81,7 +101,8 @@ public class ParkingWidget extends AppWidgetProvider {
     private static RemoteViews buildViews(Context context) {
         int floor = loadFloor(context);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.parking_widget);
-        views.setTextViewText(R.id.floor, String.valueOf(floor));
+        // A real minus sign: the hyphen of String.valueOf is short and thin.
+        views.setTextViewText(R.id.floor, String.valueOf(floor).replace('-', '\u2212'));
         views.setContentDescription(R.id.floor, context.getString(R.string.parked_on_floor, floor));
 
         Intent tap = new Intent(context, ParkingWidget.class)
@@ -93,7 +114,7 @@ public class ParkingWidget extends AppWidgetProvider {
     }
 
     private static int loadFloor(Context context) {
-        return prefs(context).getInt(KEY_FLOOR, FIRST_FLOOR);
+        return prefs(context).getInt(KEY_FLOOR, START_FLOOR);
     }
 
     private static void saveFloor(Context context, int floor) {

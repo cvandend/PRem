@@ -18,6 +18,7 @@
         android:fontFamily="sans-serif"
         android:gravity="center"
         android:includeFontPadding="false"
+        android:paddingHorizontal="8dp"
         android:maxLines="1"
         android:text="@string/preview_floor"
         android:textColor="@color/number"
